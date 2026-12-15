@@ -1,0 +1,82 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-hospitality-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiHospitality",
+  "ontologySha256": "fff333db68c63b1eb3065168beb98b1f59ce81b0619fe87ff60d78d43420fcfe",
+  "ontologyMetadataSha256": "f40a14e0c00325c1dbca14b86beb900f4d3c3804add2e99218030532eefaf80e",
+  "sdkTreeSha256": "6fd2c952bed2a48f753fa8ae78d3c950c05d24bab35dd8ca52572286eeaf8e2b",
+  "fileCount": 18,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "84bd18b70e1161b7d7d087f12cf7d8aed60e1758904aaf22be74c47ca794ab38"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "c151362cfeb75ea209f96885bd1b5b47c94c51998940cdbb8eb0957f01c5466b"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "3538cb9ecb3e2cc3c7d6bebb03c174f2780fc0335473c9b082469771e62d6e55"
+    },
+    {
+      "path": "sdk/ontology/actions/captureRosterSnapshot.ts",
+      "sha256": "77d6cdf9368937c6993da08bccd016cf1f3d8ff807c960c70df41cfa8534ecbd"
+    },
+    {
+      "path": "sdk/ontology/actions/deactivateRosterEntry.ts",
+      "sha256": "6e4211e14492c8179b5d1b5801b9a679ee6e2a485b82ccbb75457df254a00364"
+    },
+    {
+      "path": "sdk/ontology/actions/emitResourceFlow.ts",
+      "sha256": "77404d6319c586ee458d0fc64fca03de167230ff9de05936ffff1359fedbebf0"
+    },
+    {
+      "path": "sdk/ontology/actions/promoteActorFromSource.ts",
+      "sha256": "dc6b378542ed164d24d9f4d41bd4d00d4761ddfd9f084f52c186b2ac96071271"
+    },
+    {
+      "path": "sdk/ontology/actions/triggerRosterSync.ts",
+      "sha256": "cd639620f9edf31149b1802665d913ec75c72833b0316c09f909e1abefe76545"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "82143cbdfd0c4bf8bd939c936b42fe549b4c8f96aadf96cc15dbff9644a3b1cb"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "fb1778d06069e9c510c745e4be9ee15ff34124b50b1fd8ed99770b26efc0e85d"
+    },
+    {
+      "path": "sdk/ontology/objects/ActorRosterEntry.ts",
+      "sha256": "8e09fa5cdec2f66af15331e2570769fb831fb065a1af99418ec9b28b50f4895c"
+    },
+    {
+      "path": "sdk/ontology/objects/OwnershipEdge.ts",
+      "sha256": "04cd9d0e72984bdfe433111139ae003689e62272249b5ad6a3e2db3abe4d3a99"
+    },
+    {
+      "path": "sdk/ontology/objects/ResourceFlowRecord.ts",
+      "sha256": "f49b2397172f0ee62bda20636161a6330611e3f3709ca393f3d78a1a8a370833"
+    },
+    {
+      "path": "sdk/ontology/objects/RosterSnapshot.ts",
+      "sha256": "0ab9dfbbb26977bddf31d59fbad108c4aca8e43ea5808090c53eed22b6c035ee"
+    },
+    {
+      "path": "sdk/ontology/objects/SyncRun.ts",
+      "sha256": "a1a887dd90f084790ee768c0b3ec88ccb9ed446a9418812fb2b9ab6aa7399d7a"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
