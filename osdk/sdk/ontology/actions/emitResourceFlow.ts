@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace emitResourceFlow {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -22,12 +28,6 @@ export namespace emitResourceFlow {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
-    };
-    emissionTimestamp: {
-      displayName: 'EmissionTimestamp';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
     };
     entityId: {
       displayName: 'EntityId';
@@ -47,8 +47,8 @@ export namespace emitResourceFlow {
       nullable: false;
       type: 'string';
     };
-    flowType: {
-      displayName: 'FlowType';
+    flowMetric: {
+      displayName: 'FlowMetric';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -59,23 +59,35 @@ export namespace emitResourceFlow {
       nullable: false;
       type: 'string';
     };
-    isVerified: {
-      displayName: 'IsVerified';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    measurementPeriod: {
-      displayName: 'MeasurementPeriod';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     metricValue: {
       displayName: 'MetricValue';
       multiplicity: false;
       nullable: false;
       type: 'double';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    periodEnd: {
+      displayName: 'PeriodEnd';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    periodStart: {
+      displayName: 'PeriodStart';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,14 +104,14 @@ export namespace emitResourceFlow {
   };
 
   /**
-   * Create a new resource-flow record for an actor, specifying flow type, metric value and measurement period.
+   * Emits a new resource-flow record (revenue, room-nights, headcount, or occupancy) for a roster actor.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
-
-    readonly emissionTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly entityId?: ActionParam.PrimitiveType<'string'> | null;
 
@@ -107,15 +119,19 @@ export namespace emitResourceFlow {
 
     readonly flowId: ActionParam.PrimitiveType<'string'>;
 
-    readonly flowType: ActionParam.PrimitiveType<'string'>;
+    readonly flowMetric: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
-
-    readonly measurementPeriod: ActionParam.PrimitiveType<'string'>;
-
     readonly metricValue: ActionParam.PrimitiveType<'double'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly periodEnd?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly periodStart: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace emitResourceFlow {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Create a new resource-flow record for an actor, specifying flow type, metric value and measurement period.
+     * Emits a new resource-flow record (revenue, room-nights, headcount, or occupancy) for a roster actor.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: emitResourceFlow.Params,
@@ -140,30 +156,32 @@ export namespace emitResourceFlow {
 }
 
 /**
- * Create a new resource-flow record for an actor, specifying flow type, metric value and measurement period.
+ * Emits a new resource-flow record (revenue, room-nights, headcount, or occupancy) for a roster actor.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"timestamp">} [emissionTimestamp]
  * @param {ActionParam.PrimitiveType<"string">} [entityId]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} flowId
- * @param {ActionParam.PrimitiveType<"string">} flowType
+ * @param {ActionParam.PrimitiveType<"string">} flowMetric
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
- * @param {ActionParam.PrimitiveType<"string">} measurementPeriod
  * @param {ActionParam.PrimitiveType<"double">} metricValue
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [periodEnd]
+ * @param {ActionParam.PrimitiveType<"timestamp">} periodStart
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface emitResourceFlow extends ActionDefinition<emitResourceFlow.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'emitResourceFlow';
-    description: 'Create a new resource-flow record for an actor, specifying flow type, metric value and measurement period.';
+    description: 'Emits a new resource-flow record (revenue, room-nights, headcount, or occupancy) for a roster actor.';
     displayName: 'Emit Resource Flow';
     modifiedEntities: {
       ResourceFlowRecord: {

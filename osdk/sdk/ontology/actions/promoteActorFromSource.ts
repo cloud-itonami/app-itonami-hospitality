@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace promoteActorFromSource {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    active: {
+      displayName: 'Active';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
     actorCategory: {
       displayName: 'ActorCategory';
       multiplicity: false;
@@ -21,6 +27,12 @@ export namespace promoteActorFromSource {
       displayName: 'ActorName';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -59,32 +71,38 @@ export namespace promoteActorFromSource {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
     isicCode: {
       displayName: 'IsicCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    promotedFromSource: {
-      displayName: 'PromotedFromSource';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    registrationTimestamp: {
-      displayName: 'RegistrationTimestamp';
+    lastSyncedAt: {
+      displayName: 'LastSyncedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    runId: {
-      displayName: 'RunId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    promotedAt: {
+      displayName: 'PromotedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    snapshotId: {
+      displayName: 'SnapshotId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -104,12 +122,16 @@ export namespace promoteActorFromSource {
   };
 
   /**
-   * Promote a new actor into the roster from an upstream catalogue (yadoya or minpaku), setting the promotedFromSource field and marking the entry as active.
+   * Promotes a new actor into the roster from the yadoya catalogue or minpaku OSM source set.
    */
   export interface Params {
+    readonly active?: ActionParam.PrimitiveType<'boolean'> | null;
+
     readonly actorCategory: ActionParam.PrimitiveType<'string'>;
 
     readonly actorName: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -123,15 +145,17 @@ export namespace promoteActorFromSource {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
-
     readonly isicCode: ActionParam.PrimitiveType<'string'>;
 
-    readonly promotedFromSource?: ActionParam.PrimitiveType<'string'> | null;
+    readonly lastSyncedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly registrationTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly runId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly promotedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly snapshotId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -141,7 +165,7 @@ export namespace promoteActorFromSource {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Promote a new actor into the roster from an upstream catalogue (yadoya or minpaku), setting the promotedFromSource field and marking the entry as active.
+     * Promotes a new actor into the roster from the yadoya catalogue or minpaku OSM source set.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: promoteActorFromSource.Params,
@@ -156,32 +180,35 @@ export namespace promoteActorFromSource {
 }
 
 /**
- * Promote a new actor into the roster from an upstream catalogue (yadoya or minpaku), setting the promotedFromSource field and marking the entry as active.
+ * Promotes a new actor into the roster from the yadoya catalogue or minpaku OSM source set.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"boolean">} [active]
  * @param {ActionParam.PrimitiveType<"string">} actorCategory
  * @param {ActionParam.PrimitiveType<"string">} actorName
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"string">} [edgeId]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
  * @param {ActionParam.PrimitiveType<"string">} isicCode
- * @param {ActionParam.PrimitiveType<"string">} [promotedFromSource]
- * @param {ActionParam.PrimitiveType<"timestamp">} [registrationTimestamp]
- * @param {ActionParam.PrimitiveType<"string">} [runId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastSyncedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [promotedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [snapshotId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface promoteActorFromSource extends ActionDefinition<promoteActorFromSource.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'promoteActorFromSource';
-    description: 'Promote a new actor into the roster from an upstream catalogue (yadoya or minpaku), setting the promotedFromSource field and marking the entry as active.';
+    description: 'Promotes a new actor into the roster from the yadoya catalogue or minpaku OSM source set.';
     displayName: 'Promote Actor From Source';
     modifiedEntities: {
       ActorRosterEntry: {

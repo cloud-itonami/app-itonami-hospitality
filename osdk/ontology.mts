@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-hospitality under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,7 +128,7 @@ export const objActorRosterEntry = defineObject({
   apiName: "ActorRosterEntry",
   displayName: "Actor Roster Entry",
   pluralDisplayName: "Actor Roster Entrys",
-  description: "A single actor record in the hospitality roster, promoted from the yadoya catalogue or the minpaku OSM set.",
+  description: "A single actor (hotel chain, OTA, association, or individual property) registered in the hospitality roster.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -93,40 +137,18 @@ export const objActorRosterEntry = defineObject({
     actorName: str(),
     actorCategory: str(),
     isicCode: str(),
-    promotedFromSource: str(),
-    registrationTimestamp: ts(),
-    isActive: bool(),
-    runId: str(),
+    active: bool(),
+    promotedAt: ts(),
+    lastSyncedAt: ts(),
+    snapshotId: str(),
     edgeId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objResourceFlowRecord = defineObject({
-  apiName: "ResourceFlowRecord",
-  displayName: "Resource Flow Record",
-  pluralDisplayName: "Resource Flow Records",
-  description: "An emitted resource-flow record about an actor, covering revenue, room-nights, headcount or occupancy metrics.",
-  primaryKeyPropertyApiName: "flowId",
-  titlePropertyApiName: "flowId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    flowId: str(),
-    flowType: str(),
-    metricValue: dbl(),
-    measurementPeriod: str(),
-    emissionTimestamp: ts(),
-    isVerified: bool(),
-    entityId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -136,46 +158,50 @@ export const objOwnershipEdge = defineObject({
   apiName: "OwnershipEdge",
   displayName: "Ownership Edge",
   pluralDisplayName: "Ownership Edges",
-  description: "A directed edge in the ownership graph connecting actors to legal entities or other actors.",
+  description: "Directed edge representing ownership or affiliation between two roster actors.",
   primaryKeyPropertyApiName: "edgeId",
   titlePropertyApiName: "edgeId",
   implementsInterfaces: interfaceMapping,
   properties: {
     edgeId: str(),
     edgeType: str(),
-    ownershipSharePercent: dbl(),
-    establishedTimestamp: ts(),
-    isControlling: bool(),
+    confidence: dbl(),
+    sourceSystem: str(),
     entityId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objSyncRun = defineObject({
-  apiName: "SyncRun",
-  displayName: "Sync Run",
-  pluralDisplayName: "Sync Runs",
-  description: "A single execution of the roster sync pipeline that ingests actor data from upstream sources.",
-  primaryKeyPropertyApiName: "runId",
-  titlePropertyApiName: "runId",
+export const objResourceFlowRecord = defineObject({
+  apiName: "ResourceFlowRecord",
+  displayName: "Resource Flow Record",
+  pluralDisplayName: "Resource Flow Records",
+  description: "An emitted resource-flow data point (revenue, room-nights, headcount, occupancy) for an actor.",
+  primaryKeyPropertyApiName: "flowId",
+  titlePropertyApiName: "flowId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    runId: str(),
-    sourceSystem: str(),
-    recordsProcessed: int(),
-    recordsInserted: int(),
-    startedAt: ts(),
-    completedAt: ts(),
-    isSuccessful: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    flowId: str(),
+    flowMetric: str(),
+    metricValue: dbl(),
+    periodStart: ts(),
+    periodEnd: ts(),
+    entityId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -185,146 +211,239 @@ export const objRosterSnapshot = defineObject({
   apiName: "RosterSnapshot",
   displayName: "Roster Snapshot",
   pluralDisplayName: "Roster Snapshots",
-  description: "A point-in-time snapshot of the full actor roster for audit and comparison purposes.",
+  description: "An immutable point-in-time capture of the full actor roster.",
   primaryKeyPropertyApiName: "snapshotId",
   titlePropertyApiName: "snapshotId",
   implementsInterfaces: interfaceMapping,
   properties: {
     snapshotId: str(),
-    snapshotTimestamp: ts(),
-    totalActorCount: int(),
-    activeActorCount: int(),
-    snapshotFormat: str(),
+    capturedAt: ts(),
+    entryCount: int(),
+    isComplete: bool(),
     runId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkActorRosterEntryHasResourceFlow = defineLink({
-  apiName: "actorRosterEntryHasResourceFlow",
+export const objSyncRun = defineObject({
+  apiName: "SyncRun",
+  displayName: "Sync Run",
+  pluralDisplayName: "Sync Runs",
+  description: "A single execution of the roster synchronisation pipeline.",
+  primaryKeyPropertyApiName: "runId",
+  titlePropertyApiName: "runId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    runId: str(),
+    startedAt: ts(),
+    completedAt: ts(),
+    status: str(),
+    recordsProcessed: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkActorHasOwnershipEdge = defineLink({
+  apiName: "actorHasOwnershipEdge",
   one: {
     object: objActorRosterEntry,
     metadata: {
-      apiName: "resourceFlows",
-      displayName: "resourceFlows",
-      pluralDisplayName: "resourceFlows",
+      apiName: "outgoingEdges",
+      displayName: "outgoingEdges",
+      pluralDisplayName: "outgoingEdges",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objOwnershipEdge,
+    metadata: {
+      apiName: "sourceActor",
+      displayName: "sourceActor",
+      pluralDisplayName: "sourceActor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkActorEmitsResourceFlow = defineLink({
+  apiName: "actorEmitsResourceFlow",
+  one: {
+    object: objActorRosterEntry,
+    metadata: {
+      apiName: "emittedFlows",
+      displayName: "emittedFlows",
+      pluralDisplayName: "emittedFlows",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objResourceFlowRecord,
     metadata: {
-      apiName: "actorRosterEntry",
-      displayName: "actorRosterEntry",
-      pluralDisplayName: "actorRosterEntry",
+      apiName: "sourceActor",
+      displayName: "sourceActor",
+      pluralDisplayName: "sourceActor",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkActorRosterEntryHasOwnershipEdge = defineLink({
-  apiName: "actorRosterEntryHasOwnershipEdge",
-  one: {
-    object: objActorRosterEntry,
-    metadata: {
-      apiName: "ownershipEdges",
-      displayName: "ownershipEdges",
-      pluralDisplayName: "ownershipEdges",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objOwnershipEdge,
-    metadata: {
-      apiName: "actorRosterEntry",
-      displayName: "actorRosterEntry",
-      pluralDisplayName: "actorRosterEntry",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkSyncRunProducedRosterSnapshot = defineLink({
-  apiName: "syncRunProducedRosterSnapshot",
+export const linkSyncRunProducedSnapshot = defineLink({
+  apiName: "syncRunProducedSnapshot",
   one: {
     object: objSyncRun,
     metadata: {
-      apiName: "rosterSnapshots",
-      displayName: "rosterSnapshots",
-      pluralDisplayName: "rosterSnapshots",
+      apiName: "producedSnapshots",
+      displayName: "producedSnapshots",
+      pluralDisplayName: "producedSnapshots",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objRosterSnapshot,
     metadata: {
-      apiName: "syncRun",
-      displayName: "syncRun",
-      pluralDisplayName: "syncRun",
+      apiName: "producingRun",
+      displayName: "producingRun",
+      pluralDisplayName: "producingRun",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "runId",
 });
 
-export const linkSyncRunProcessedActorRosterEntry = defineLink({
-  apiName: "syncRunProcessedActorRosterEntry",
+export const linkSnapshotContainsActor = defineLink({
+  apiName: "snapshotContainsActor",
   one: {
-    object: objSyncRun,
+    object: objRosterSnapshot,
     metadata: {
-      apiName: "processedActorRosterEntries",
-      displayName: "processedActorRosterEntries",
-      pluralDisplayName: "processedActorRosterEntries",
+      apiName: "capturedEntries",
+      displayName: "capturedEntries",
+      pluralDisplayName: "capturedEntries",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objActorRosterEntry,
     metadata: {
-      apiName: "syncRun",
-      displayName: "syncRun",
-      pluralDisplayName: "syncRun",
+      apiName: "capturedBySnapshot",
+      displayName: "capturedBySnapshot",
+      pluralDisplayName: "capturedBySnapshot",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "runId",
+  manyForeignKeyProperty: "snapshotId",
 });
 
-export const linkOwnershipEdgeBridgesActorRosterEntry = defineLink({
-  apiName: "ownershipEdgeBridgesActorRosterEntry",
+export const linkOwnershipEdgeLinksActorPair = defineLink({
+  apiName: "ownershipEdgeLinksActorPair",
   one: {
     object: objOwnershipEdge,
     metadata: {
-      apiName: "bridgedActorRosterEntries",
-      displayName: "bridgedActorRosterEntries",
-      pluralDisplayName: "bridgedActorRosterEntries",
+      apiName: "targetActor",
+      displayName: "targetActor",
+      pluralDisplayName: "targetActor",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objActorRosterEntry,
     metadata: {
-      apiName: "ownershipEdge",
-      displayName: "ownershipEdge",
-      pluralDisplayName: "ownershipEdge",
+      apiName: "originatingEdge",
+      displayName: "originatingEdge",
+      pluralDisplayName: "originatingEdge",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "edgeId",
 });
 
-export const actionPromoteActorFromSource = defineCreateObjectAction({
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "hospitalityActorRosterToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "hospitalityActorRosterGovernedRecords",
+      displayName: "hospitalityActorRosterGovernedRecords",
+      pluralDisplayName: "hospitalityActorRosterGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objActorRosterEntry,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "hospitalityActorRosterToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "hospitalityActorRosterDomainItems",
+      displayName: "hospitalityActorRosterDomainItems",
+      pluralDisplayName: "hospitalityActorRosterDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objActorRosterEntry,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionCaptureRosterSnapshot = defineCreateObjectAction({
+  objectType: objRosterSnapshot,
+  apiName: "capture-roster-snapshot",
+  displayName: "Capture Roster Snapshot",
+  description: "Creates an immutable point-in-time snapshot of the current actor roster with a validation digest.",
+  status: "active",
+  parameterConfiguration: {
+    snapshotId: reqStr(),
+    capturedAt: reqTs(),
+    entryCount: reqInt(),
+    isComplete: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionDeactivateRosterEntry = defineCreateObjectAction({
   objectType: objActorRosterEntry,
-  apiName: "promote-actor-from-source",
-  displayName: "Promote Actor From Source",
-  description: "Promote a new actor into the roster from an upstream catalogue (yadoya or minpaku), setting the promotedFromSource field and marking the entry as active.",
+  apiName: "deactivate-roster-entry",
+  displayName: "Deactivate Roster Entry",
+  description: "Sets the active flag to false on a roster entry, removing it from active promotion pipelines.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
@@ -343,13 +462,13 @@ export const actionEmitResourceFlow = defineCreateObjectAction({
   objectType: objResourceFlowRecord,
   apiName: "emit-resource-flow",
   displayName: "Emit Resource Flow",
-  description: "Create a new resource-flow record for an actor, specifying flow type, metric value and measurement period.",
+  description: "Emits a new resource-flow record (revenue, room-nights, headcount, or occupancy) for a roster actor.",
   status: "active",
   parameterConfiguration: {
     flowId: reqStr(),
-    flowType: reqStr(),
+    flowMetric: reqStr(),
     metricValue: reqDbl(),
-    measurementPeriod: reqStr(),
+    periodStart: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -358,11 +477,11 @@ export const actionEmitResourceFlow = defineCreateObjectAction({
   },
 });
 
-export const actionDeactivateRosterEntry = defineCreateObjectAction({
+export const actionPromoteActorFromSource = defineCreateObjectAction({
   objectType: objActorRosterEntry,
-  apiName: "deactivate-roster-entry",
-  displayName: "Deactivate Roster Entry",
-  description: "Mark an actor roster entry as inactive, halting further flow emissions for that actor.",
+  apiName: "promote-actor-from-source",
+  displayName: "Promote Actor From Source",
+  description: "Promotes a new actor into the roster from the yadoya catalogue or minpaku OSM source set.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
@@ -381,32 +500,13 @@ export const actionTriggerRosterSync = defineCreateObjectAction({
   objectType: objSyncRun,
   apiName: "trigger-roster-sync",
   displayName: "Trigger Roster Sync",
-  description: "Initiate a new sync run against an upstream source system, creating a SyncRun record with startedAt set to the current time.",
+  description: "Initiates a new roster synchronisation run against upstream source systems.",
   status: "active",
   parameterConfiguration: {
     runId: reqStr(),
-    sourceSystem: reqStr(),
-    recordsProcessed: reqInt(),
-    recordsInserted: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionCaptureRosterSnapshot = defineCreateObjectAction({
-  objectType: objRosterSnapshot,
-  apiName: "capture-roster-snapshot",
-  displayName: "Capture Roster Snapshot",
-  description: "Take a point-in-time snapshot of the current actor roster, recording total and active actor counts.",
-  status: "active",
-  parameterConfiguration: {
-    snapshotId: reqStr(),
-    snapshotTimestamp: reqTs(),
-    totalActorCount: reqInt(),
-    activeActorCount: reqInt(),
+    startedAt: reqTs(),
+    completedAt: reqTs(),
+    status: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

@@ -17,25 +17,39 @@ import type {
 
 export namespace OwnershipEdge {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'confidence'
     | 'createdAt'
     | 'edgeId'
     | 'edgeType'
     | 'egressPermitted'
     | 'entityId'
-    | 'establishedTimestamp'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isControlling'
-    | 'ownershipSharePercent'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sourceSystem'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly actorRosterEntry: $SingleLinkAccessor<ActorRosterEntry>;
-    readonly bridgedActorRosterEntries: ActorRosterEntry.ObjectSet;
+    readonly sourceActor: $SingleLinkAccessor<ActorRosterEntry>;
+    readonly targetActor: ActorRosterEntry.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Confidence'
+     */
+    readonly confidence: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -69,12 +83,6 @@ export namespace OwnershipEdge {
     /**
      *   property status: active
      *
-     *   display name: 'EstablishedTimestamp'
-     */
-    readonly establishedTimestamp: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -87,15 +95,21 @@ export namespace OwnershipEdge {
     /**
      *   property status: active
      *
-     *   display name: 'IsControlling'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isControlling: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OwnershipSharePercent'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly ownershipSharePercent: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceSystem'
+     */
+    readonly sourceSystem: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -138,7 +152,7 @@ export interface OwnershipEdge extends $ObjectTypeDefinition {
     strictProps: OwnershipEdge.StrictProps;
     requiredProps: 'edgeId';
     apiName: 'OwnershipEdge';
-    description: 'A directed edge in the ownership graph connecting actors to legal entities or other actors.';
+    description: 'Directed edge representing ownership or affiliation between two roster actors.';
     displayName: 'Ownership Edge';
     icon: {
       type: 'blueprint';
@@ -147,19 +161,31 @@ export interface OwnershipEdge extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      actorRosterEntry: $ObjectMetadata.Link<ActorRosterEntry, false>;
-      bridgedActorRosterEntries: $ObjectMetadata.Link<ActorRosterEntry, true>;
+      sourceActor: $ObjectMetadata.Link<ActorRosterEntry, false>;
+      targetActor: $ObjectMetadata.Link<ActorRosterEntry, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'edgeId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Confidence'
+       */
+      confidence: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -193,12 +219,6 @@ export interface OwnershipEdge extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EstablishedTimestamp'
-       */
-      establishedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -211,15 +231,21 @@ export interface OwnershipEdge extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsControlling'
+       *   display name: 'OntologyVerificationState'
        */
-      isControlling: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OwnershipSharePercent'
+       *   display name: 'RepositoryAnchorId'
        */
-      ownershipSharePercent: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceSystem'
+       */
+      sourceSystem: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

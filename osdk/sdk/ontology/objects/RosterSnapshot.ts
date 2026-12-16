@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { SyncRun } from './SyncRun.js';
+import type { ActorRosterEntry } from './ActorRosterEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +18,39 @@ import type {
 
 export namespace RosterSnapshot {
   export type PropertyKeys =
-    | 'activeActorCount'
+    | 'canonicalTargetId'
+    | 'capturedAt'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entryCount'
     | 'executionMode'
     | 'governanceStatus'
+    | 'isComplete'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'runId'
-    | 'snapshotFormat'
     | 'snapshotId'
-    | 'snapshotTimestamp'
-    | 'totalActorCount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly syncRun: $SingleLinkAccessor<SyncRun>;
+    readonly capturedEntries: ActorRosterEntry.ObjectSet;
+    readonly producingRun: $SingleLinkAccessor<SyncRun>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ActiveActorCount'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly activeActorCount: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CapturedAt'
+     */
+    readonly capturedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -56,6 +66,12 @@ export namespace RosterSnapshot {
     /**
      *   property status: active
      *
+     *   display name: 'EntryCount'
+     */
+    readonly entryCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -68,33 +84,33 @@ export namespace RosterSnapshot {
     /**
      *   property status: active
      *
+     *   display name: 'IsComplete'
+     */
+    readonly isComplete: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'RunId'
      */
     readonly runId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SnapshotFormat'
-     */
-    readonly snapshotFormat: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'SnapshotId'
      */
     readonly snapshotId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'SnapshotTimestamp'
-     */
-    readonly snapshotTimestamp: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TotalActorCount'
-     */
-    readonly totalActorCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +153,7 @@ export interface RosterSnapshot extends $ObjectTypeDefinition {
     strictProps: RosterSnapshot.StrictProps;
     requiredProps: 'snapshotId';
     apiName: 'RosterSnapshot';
-    description: 'A point-in-time snapshot of the full actor roster for audit and comparison purposes.';
+    description: 'An immutable point-in-time capture of the full actor roster.';
     displayName: 'Roster Snapshot';
     icon: {
       type: 'blueprint';
@@ -146,13 +162,14 @@ export interface RosterSnapshot extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      syncRun: $ObjectMetadata.Link<SyncRun, false>;
+      capturedEntries: $ObjectMetadata.Link<ActorRosterEntry, true>;
+      producingRun: $ObjectMetadata.Link<SyncRun, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'snapshotId';
@@ -161,9 +178,15 @@ export interface RosterSnapshot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ActiveActorCount'
+       *   display name: 'CanonicalTargetId'
        */
-      activeActorCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CapturedAt'
+       */
+      capturedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,6 +202,12 @@ export interface RosterSnapshot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntryCount'
+       */
+      entryCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -191,33 +220,33 @@ export interface RosterSnapshot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'IsComplete'
+       */
+      isComplete: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'RunId'
        */
       runId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SnapshotFormat'
-       */
-      snapshotFormat: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'SnapshotId'
        */
       snapshotId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'SnapshotTimestamp'
-       */
-      snapshotTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TotalActorCount'
-       */
-      totalActorCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

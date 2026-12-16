@@ -1,9 +1,11 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ResourceFlowRecord } from './ResourceFlowRecord.js';
 import type { OwnershipEdge } from './OwnershipEdge.js';
-import type { SyncRun } from './SyncRun.js';
+import type { ResourceFlowRecord } from './ResourceFlowRecord.js';
+import type { RosterSnapshot } from './RosterSnapshot.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,30 +21,41 @@ import type {
 
 export namespace ActorRosterEntry {
   export type PropertyKeys =
+    | 'active'
     | 'actorCategory'
     | 'actorName'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'edgeId'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
     | 'isicCode'
-    | 'promotedFromSource'
-    | 'registrationTimestamp'
-    | 'runId'
+    | 'lastSyncedAt'
+    | 'ontologyVerificationState'
+    | 'promotedAt'
+    | 'repositoryAnchorId'
+    | 'snapshotId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly ownershipEdge: $SingleLinkAccessor<OwnershipEdge>;
-    readonly ownershipEdges: OwnershipEdge.ObjectSet;
-    readonly resourceFlows: ResourceFlowRecord.ObjectSet;
-    readonly syncRun: $SingleLinkAccessor<SyncRun>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly capturedBySnapshot: $SingleLinkAccessor<RosterSnapshot>;
+    readonly emittedFlows: ResourceFlowRecord.ObjectSet;
+    readonly originatingEdge: $SingleLinkAccessor<OwnershipEdge>;
+    readonly outgoingEdges: OwnershipEdge.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'Active'
+     */
+    readonly active: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -55,6 +68,12 @@ export namespace ActorRosterEntry {
      *   display name: 'ActorName'
      */
     readonly actorName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -94,33 +113,39 @@ export namespace ActorRosterEntry {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
-     */
-    readonly isActive: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'IsicCode'
      */
     readonly isicCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PromotedFromSource'
+     *   display name: 'LastSyncedAt'
      */
-    readonly promotedFromSource: $PropType['string'] | undefined;
+    readonly lastSyncedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegistrationTimestamp'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly registrationTimestamp: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RunId'
+     *   display name: 'PromotedAt'
      */
-    readonly runId: $PropType['string'] | undefined;
+    readonly promotedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SnapshotId'
+     */
+    readonly snapshotId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -163,7 +188,7 @@ export interface ActorRosterEntry extends $ObjectTypeDefinition {
     strictProps: ActorRosterEntry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ActorRosterEntry';
-    description: 'A single actor record in the hospitality roster, promoted from the yadoya catalogue or the minpaku OSM set.';
+    description: 'A single actor (hotel chain, OTA, association, or individual property) registered in the hospitality roster.';
     displayName: 'Actor Roster Entry';
     icon: {
       type: 'blueprint';
@@ -172,21 +197,29 @@ export interface ActorRosterEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      ownershipEdge: $ObjectMetadata.Link<OwnershipEdge, false>;
-      ownershipEdges: $ObjectMetadata.Link<OwnershipEdge, true>;
-      resourceFlows: $ObjectMetadata.Link<ResourceFlowRecord, true>;
-      syncRun: $ObjectMetadata.Link<SyncRun, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      capturedBySnapshot: $ObjectMetadata.Link<RosterSnapshot, false>;
+      emittedFlows: $ObjectMetadata.Link<ResourceFlowRecord, true>;
+      originatingEdge: $ObjectMetadata.Link<OwnershipEdge, false>;
+      outgoingEdges: $ObjectMetadata.Link<OwnershipEdge, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'Active'
+       */
+      active: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,6 +232,12 @@ export interface ActorRosterEntry extends $ObjectTypeDefinition {
        *   display name: 'ActorName'
        */
       actorName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -238,33 +277,39 @@ export interface ActorRosterEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
-       */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'IsicCode'
        */
       isicCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PromotedFromSource'
+       *   display name: 'LastSyncedAt'
        */
-      promotedFromSource: $PropertyDef<'string', 'nullable', 'single'>;
+      lastSyncedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegistrationTimestamp'
+       *   display name: 'OntologyVerificationState'
        */
-      registrationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RunId'
+       *   display name: 'PromotedAt'
        */
-      runId: $PropertyDef<'string', 'nullable', 'single'>;
+      promotedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SnapshotId'
+       */
+      snapshotId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
