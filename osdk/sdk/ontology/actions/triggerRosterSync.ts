@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace triggerRosterSync {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     completedAt: {
       displayName: 'CompletedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
     createdAt: {
@@ -41,23 +47,23 @@ export namespace triggerRosterSync {
       nullable: false;
       type: 'string';
     };
-    isSuccessful: {
-      displayName: 'IsSuccessful';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
-    };
-    recordsInserted: {
-      displayName: 'RecordsInserted';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      type: 'string';
     };
     recordsProcessed: {
       displayName: 'RecordsProcessed';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     runId: {
       displayName: 'RunId';
@@ -65,17 +71,17 @@ export namespace triggerRosterSync {
       nullable: false;
       type: 'string';
     };
-    sourceSystem: {
-      displayName: 'SourceSystem';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     startedAt: {
       displayName: 'StartedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
+    };
+    status: {
+      displayName: 'Status';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,10 +98,12 @@ export namespace triggerRosterSync {
   };
 
   /**
-   * Initiate a new sync run against an upstream source system, creating a SyncRun record with startedAt set to the current time.
+   * Initiates a new roster synchronisation run against upstream source systems.
    */
   export interface Params {
-    readonly completedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly completedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -105,17 +113,17 @@ export namespace triggerRosterSync {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isSuccessful?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly recordsInserted: ActionParam.PrimitiveType<'integer'>;
+    readonly recordsProcessed?: ActionParam.PrimitiveType<'integer'> | null;
 
-    readonly recordsProcessed: ActionParam.PrimitiveType<'integer'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly runId: ActionParam.PrimitiveType<'string'>;
 
-    readonly sourceSystem: ActionParam.PrimitiveType<'string'>;
+    readonly startedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly startedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly status: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +133,7 @@ export namespace triggerRosterSync {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Initiate a new sync run against an upstream source system, creating a SyncRun record with startedAt set to the current time.
+     * Initiates a new roster synchronisation run against upstream source systems.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: triggerRosterSync.Params,
@@ -140,30 +148,31 @@ export namespace triggerRosterSync {
 }
 
 /**
- * Initiate a new sync run against an upstream source system, creating a SyncRun record with startedAt set to the current time.
+ * Initiates a new roster synchronisation run against upstream source systems.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} [completedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} completedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isSuccessful]
- * @param {ActionParam.PrimitiveType<"integer">} recordsInserted
- * @param {ActionParam.PrimitiveType<"integer">} recordsProcessed
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} [recordsProcessed]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} runId
- * @param {ActionParam.PrimitiveType<"string">} sourceSystem
- * @param {ActionParam.PrimitiveType<"timestamp">} [startedAt]
+ * @param {ActionParam.PrimitiveType<"timestamp">} startedAt
+ * @param {ActionParam.PrimitiveType<"string">} status
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface triggerRosterSync extends ActionDefinition<triggerRosterSync.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'triggerRosterSync';
-    description: 'Initiate a new sync run against an upstream source system, creating a SyncRun record with startedAt set to the current time.';
+    description: 'Initiates a new roster synchronisation run against upstream source systems.';
     displayName: 'Trigger Roster Sync';
     modifiedEntities: {
       SyncRun: {

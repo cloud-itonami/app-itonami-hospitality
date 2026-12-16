@@ -17,25 +17,33 @@ import type {
 
 export namespace ResourceFlowRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'emissionTimestamp'
     | 'entityId'
     | 'executionMode'
     | 'flowId'
-    | 'flowType'
+    | 'flowMetric'
     | 'governanceStatus'
-    | 'isVerified'
-    | 'measurementPeriod'
     | 'metricValue'
+    | 'ontologyVerificationState'
+    | 'periodEnd'
+    | 'periodStart'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly actorRosterEntry: $SingleLinkAccessor<ActorRosterEntry>;
+    readonly sourceActor: $SingleLinkAccessor<ActorRosterEntry>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -48,12 +56,6 @@ export namespace ResourceFlowRecord {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EmissionTimestamp'
-     */
-    readonly emissionTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -75,9 +77,9 @@ export namespace ResourceFlowRecord {
     /**
      *   property status: active
      *
-     *   display name: 'FlowType'
+     *   display name: 'FlowMetric'
      */
-    readonly flowType: $PropType['string'] | undefined;
+    readonly flowMetric: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -87,21 +89,33 @@ export namespace ResourceFlowRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsVerified'
-     */
-    readonly isVerified: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'MeasurementPeriod'
-     */
-    readonly measurementPeriod: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'MetricValue'
      */
     readonly metricValue: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PeriodEnd'
+     */
+    readonly periodEnd: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PeriodStart'
+     */
+    readonly periodStart: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +158,7 @@ export interface ResourceFlowRecord extends $ObjectTypeDefinition {
     strictProps: ResourceFlowRecord.StrictProps;
     requiredProps: 'flowId';
     apiName: 'ResourceFlowRecord';
-    description: 'An emitted resource-flow record about an actor, covering revenue, room-nights, headcount or occupancy metrics.';
+    description: 'An emitted resource-flow data point (revenue, room-nights, headcount, occupancy) for an actor.';
     displayName: 'Resource Flow Record';
     icon: {
       type: 'blueprint';
@@ -153,18 +167,24 @@ export interface ResourceFlowRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      actorRosterEntry: $ObjectMetadata.Link<ActorRosterEntry, false>;
+      sourceActor: $ObjectMetadata.Link<ActorRosterEntry, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'flowId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -177,12 +197,6 @@ export interface ResourceFlowRecord extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EmissionTimestamp'
-       */
-      emissionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -204,9 +218,9 @@ export interface ResourceFlowRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FlowType'
+       *   display name: 'FlowMetric'
        */
-      flowType: $PropertyDef<'string', 'nullable', 'single'>;
+      flowMetric: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,21 +230,33 @@ export interface ResourceFlowRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsVerified'
-       */
-      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'MeasurementPeriod'
-       */
-      measurementPeriod: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'MetricValue'
        */
       metricValue: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PeriodEnd'
+       */
+      periodEnd: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PeriodStart'
+       */
+      periodStart: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

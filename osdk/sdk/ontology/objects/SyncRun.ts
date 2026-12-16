@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { RosterSnapshot } from './RosterSnapshot.js';
-import type { ActorRosterEntry } from './ActorRosterEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,26 +17,32 @@ import type {
 
 export namespace SyncRun {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'completedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isSuccessful'
-    | 'recordsInserted'
+    | 'ontologyVerificationState'
     | 'recordsProcessed'
+    | 'repositoryAnchorId'
     | 'runId'
-    | 'sourceSystem'
     | 'startedAt'
+    | 'status'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly processedActorRosterEntries: ActorRosterEntry.ObjectSet;
-    readonly rosterSnapshots: RosterSnapshot.ObjectSet;
+    readonly producedSnapshots: RosterSnapshot.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -71,15 +76,9 @@ export namespace SyncRun {
     /**
      *   property status: active
      *
-     *   display name: 'IsSuccessful'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isSuccessful: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'RecordsInserted'
-     */
-    readonly recordsInserted: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -89,21 +88,27 @@ export namespace SyncRun {
     /**
      *   property status: active
      *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'RunId'
      */
     readonly runId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'SourceSystem'
-     */
-    readonly sourceSystem: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'StartedAt'
      */
     readonly startedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Status'
+     */
+    readonly status: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +151,7 @@ export interface SyncRun extends $ObjectTypeDefinition {
     strictProps: SyncRun.StrictProps;
     requiredProps: 'runId';
     apiName: 'SyncRun';
-    description: 'A single execution of the roster sync pipeline that ingests actor data from upstream sources.';
+    description: 'A single execution of the roster synchronisation pipeline.';
     displayName: 'Sync Run';
     icon: {
       type: 'blueprint';
@@ -155,19 +160,24 @@ export interface SyncRun extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      processedActorRosterEntries: $ObjectMetadata.Link<ActorRosterEntry, true>;
-      rosterSnapshots: $ObjectMetadata.Link<RosterSnapshot, true>;
+      producedSnapshots: $ObjectMetadata.Link<RosterSnapshot, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'runId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -201,15 +211,9 @@ export interface SyncRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsSuccessful'
+       *   display name: 'OntologyVerificationState'
        */
-      isSuccessful: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'RecordsInserted'
-       */
-      recordsInserted: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -219,21 +223,27 @@ export interface SyncRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'RunId'
        */
       runId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceSystem'
-       */
-      sourceSystem: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'StartedAt'
        */
       startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Status'
+       */
+      status: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

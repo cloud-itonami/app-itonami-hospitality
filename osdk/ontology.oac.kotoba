@@ -6,103 +6,122 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-hospitality")
   (:iri-base "https://itonami.cloud/ns/hospitality-actor-roster#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :hospitality-actor-roster/ActorRosterEntry
     (:extends [:kotoba/Resource])
-    (:implements [:hospitality-actor-roster/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :hospitality-actor-roster/entityId)
-    (:required [:hospitality-actor-roster/entityId :hospitality-actor-roster/actorName :hospitality-actor-roster/actorCategory :hospitality-actor-roster/isicCode :hospitality-actor-roster/promotedFromSource :hospitality-actor-roster/registrationTimestamp :hospitality-actor-roster/isActive :hospitality-actor-roster/runId :hospitality-actor-roster/edgeId])
-    (:invariant "Every ActorRosterEntry must have a non-empty entityId and actorName; promotedFromSource must be one of 'yadoya-catalogue' or 'minpaku-osm';")
-    (:meaning "governed-artifact"))
-
-  (class :hospitality-actor-roster/ResourceFlowRecord
-    (:extends [:kotoba/Resource])
-    (:implements [:hospitality-actor-roster/DomainGovernedArtifact])
-    (:primary-key :hospitality-actor-roster/flowId)
-    (:required [:hospitality-actor-roster/flowId :hospitality-actor-roster/flowType :hospitality-actor-roster/metricValue :hospitality-actor-roster/measurementPeriod :hospitality-actor-roster/emissionTimestamp :hospitality-actor-roster/isVerified :hospitality-actor-roster/entityId])
-    (:invariant "Every ResourceFlowRecord must reference exactly one ActorRosterEntry via the actorRosterEntryHasResourceFlow link; flowType must be one of '")
-    (:meaning "emitted-record"))
+    (:required [:hospitality-actor-roster/entityId :hospitality-actor-roster/actorName :hospitality-actor-roster/actorCategory :hospitality-actor-roster/isicCode :hospitality-actor-roster/active :hospitality-actor-roster/promotedAt :hospitality-actor-roster/lastSyncedAt :hospitality-actor-roster/snapshotId :hospitality-actor-roster/edgeId])
+    (:invariant "An actor may only be promoted when its source system is in the allowed set and the validation digest matches.")
+    (:meaning "Governs which actors may be admitted into the roster and under what execution mode."))
 
   (class :hospitality-actor-roster/OwnershipEdge
     (:extends [:kotoba/Resource])
-    (:implements [:hospitality-actor-roster/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :hospitality-actor-roster/edgeId)
-    (:required [:hospitality-actor-roster/edgeId :hospitality-actor-roster/edgeType :hospitality-actor-roster/ownershipSharePercent :hospitality-actor-roster/establishedTimestamp :hospitality-actor-roster/isControlling :hospitality-actor-roster/entityId])
-    (:invariant "Every OwnershipEdge must connect exactly two ActorRosterEntry instances; ownershipSharePercent must be in the range [0, 100]; isControlling")
-    (:meaning "graph-edge"))
+    (:required [:hospitality-actor-roster/edgeId :hospitality-actor-roster/edgeType :hospitality-actor-roster/confidence :hospitality-actor-roster/sourceSystem :hospitality-actor-roster/entityId])
+    (:invariant "A ResourceFlowRecord may only egress when egressPermitted is true and the owning actor is active.")
+    (:meaning "Enforces the ADR-2608130100 egress posture on resource-flow records before they leave the domain."))
 
-  (class :hospitality-actor-roster/SyncRun
+  (class :hospitality-actor-roster/ResourceFlowRecord
     (:extends [:kotoba/Resource])
-    (:implements [:hospitality-actor-roster/DomainGovernedArtifact])
-    (:primary-key :hospitality-actor-roster/runId)
-    (:required [:hospitality-actor-roster/runId :hospitality-actor-roster/sourceSystem :hospitality-actor-roster/recordsProcessed :hospitality-actor-roster/recordsInserted :hospitality-actor-roster/startedAt :hospitality-actor-roster/completedAt :hospitality-actor-roster/isSuccessful])
-    (:invariant "Every SyncRun must have a sourceSystem of 'yadoya' or 'minpaku'; recordsProcessed must be >= 0; completedAt must be null or >= startedAt; is")
-    (:meaning "pipeline-execution"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :hospitality-actor-roster/flowId)
+    (:required [:hospitality-actor-roster/flowId :hospitality-actor-roster/flowMetric :hospitality-actor-roster/metricValue :hospitality-actor-roster/periodStart :hospitality-actor-roster/periodEnd :hospitality-actor-roster/entityId])
+    (:invariant "A RosterSnapshot must reference exactly one SyncRun whose validationDigest matches the snapshot digest.")
+    (:meaning "Binds a RosterSnapshot to its producing SyncRun via the validation digest for audit traceability."))
 
   (class :hospitality-actor-roster/RosterSnapshot
     (:extends [:kotoba/Resource])
-    (:implements [:hospitality-actor-roster/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :hospitality-actor-roster/snapshotId)
-    (:required [:hospitality-actor-roster/snapshotId :hospitality-actor-roster/snapshotTimestamp :hospitality-actor-roster/totalActorCount :hospitality-actor-roster/activeActorCount :hospitality-actor-roster/snapshotFormat :hospitality-actor-roster/runId])
-    (:invariant "Every RosterSnapshot must be linked to exactly one SyncRun; totalActorCount must be >= activeActorCount; snapshotFormat must be one of 'json")
-    (:meaning "audit-artifact"))
+    (:required [:hospitality-actor-roster/snapshotId :hospitality-actor-roster/capturedAt :hospitality-actor-roster/entryCount :hospitality-actor-roster/isComplete :hospitality-actor-roster/runId])
+    (:invariant "No directed path of OwnershipEdge edges between ActorRosterEntry nodes may form a cycle.")
+    (:meaning "Prevents circular ownership chains among roster actors."))
 
-  (relation :hospitality-actor-roster/actorRosterEntryHasResourceFlow
-    (:from :hospitality-actor-roster/ActorRosterEntry)
-    (:to :hospitality-actor-roster/ResourceFlowRecord)
-    (:foreign-key :hospitality-actor-roster/entityId))
+  (class :hospitality-actor-roster/SyncRun
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :hospitality-actor-roster/runId)
+    (:required [:hospitality-actor-roster/runId :hospitality-actor-roster/startedAt :hospitality-actor-roster/completedAt :hospitality-actor-roster/status :hospitality-actor-roster/recordsProcessed])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A single execution of the roster synchronisation pipeline."))
 
-  (relation :hospitality-actor-roster/actorRosterEntryHasOwnershipEdge
+  (relation :hospitality-actor-roster/actorHasOwnershipEdge
     (:from :hospitality-actor-roster/ActorRosterEntry)
     (:to :hospitality-actor-roster/OwnershipEdge)
     (:foreign-key :hospitality-actor-roster/entityId))
 
-  (relation :hospitality-actor-roster/syncRunProducedRosterSnapshot
+  (relation :hospitality-actor-roster/actorEmitsResourceFlow
+    (:from :hospitality-actor-roster/ActorRosterEntry)
+    (:to :hospitality-actor-roster/ResourceFlowRecord)
+    (:foreign-key :hospitality-actor-roster/entityId))
+
+  (relation :hospitality-actor-roster/syncRunProducedSnapshot
     (:from :hospitality-actor-roster/SyncRun)
     (:to :hospitality-actor-roster/RosterSnapshot)
     (:foreign-key :hospitality-actor-roster/runId))
 
-  (relation :hospitality-actor-roster/syncRunProcessedActorRosterEntry
-    (:from :hospitality-actor-roster/SyncRun)
+  (relation :hospitality-actor-roster/snapshotContainsActor
+    (:from :hospitality-actor-roster/RosterSnapshot)
     (:to :hospitality-actor-roster/ActorRosterEntry)
-    (:foreign-key :hospitality-actor-roster/runId))
+    (:foreign-key :hospitality-actor-roster/snapshotId))
 
-  (relation :hospitality-actor-roster/ownershipEdgeBridgesActorRosterEntry
+  (relation :hospitality-actor-roster/ownershipEdgeLinksActorPair
     (:from :hospitality-actor-roster/OwnershipEdge)
     (:to :hospitality-actor-roster/ActorRosterEntry)
     (:foreign-key :hospitality-actor-roster/edgeId))
 
-  (action :hospitality-actor-roster/promote-actor-from-source
-    (:target :hospitality-actor-roster/ActorRosterEntry)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Promote a new actor into the roster from an upstream catalogue (yadoya or minpaku), setting the promotedFromSource field and marking the entry as active."))
+  (cross-relation :hospitality-actor-roster/hospitalityActorRosterToRepositoryAnchor
+    (:from :hospitality-actor-roster/ActorRosterEntry)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :hospitality-actor-roster/repositoryAnchorId))
 
-  (action :hospitality-actor-roster/emit-resource-flow
-    (:target :hospitality-actor-roster/ResourceFlowRecord)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Create a new resource-flow record for an actor, specifying flow type, metric value and measurement period."))
-
-  (action :hospitality-actor-roster/deactivate-roster-entry
-    (:target :hospitality-actor-roster/ActorRosterEntry)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Mark an actor roster entry as inactive, halting further flow emissions for that actor."))
-
-  (action :hospitality-actor-roster/trigger-roster-sync
-    (:target :hospitality-actor-roster/SyncRun)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Initiate a new sync run against an upstream source system, creating a SyncRun record with startedAt set to the current time."))
+  (cross-relation :hospitality-actor-roster/hospitalityActorRosterToCanonicalParent
+    (:from :hospitality-actor-roster/ActorRosterEntry)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :hospitality-actor-roster/canonicalTargetId))
 
   (action :hospitality-actor-roster/capture-roster-snapshot
     (:target :hospitality-actor-roster/RosterSnapshot)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Take a point-in-time snapshot of the current actor roster, recording total and active actor counts."))
+    (:meaning "Creates an immutable point-in-time snapshot of the current actor roster with a validation digest."))
+
+  (action :hospitality-actor-roster/deactivate-roster-entry
+    (:target :hospitality-actor-roster/ActorRosterEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Sets the active flag to false on a roster entry, removing it from active promotion pipelines."))
+
+  (action :hospitality-actor-roster/emit-resource-flow
+    (:target :hospitality-actor-roster/ResourceFlowRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Emits a new resource-flow record (revenue, room-nights, headcount, or occupancy) for a roster actor."))
+
+  (action :hospitality-actor-roster/promote-actor-from-source
+    (:target :hospitality-actor-roster/ActorRosterEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Promotes a new actor into the roster from the yadoya catalogue or minpaku OSM source set."))
+
+  (action :hospitality-actor-roster/trigger-roster-sync
+    (:target :hospitality-actor-roster/SyncRun)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates a new roster synchronisation run against upstream source systems."))
 
 )
